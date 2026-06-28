@@ -46,7 +46,12 @@ It integrates **data engineering, statistical analysis, machine learning, and mo
 
 ## 🚀 Getting Started
 ### Backend
-```bash
-cd backend
-pip install -r requirements.txt
-python src/main.py
+- cd backend
+- pip install -r requirements.txt
+- python src/main.py
+### Frontend
+- cd frontend
+- npm install
+- npm run dev
+
+
