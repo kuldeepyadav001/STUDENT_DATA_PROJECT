@@ -13,11 +13,12 @@ def generate_report():
     df = pd.read_csv(TRANSFORMED_PATH)
     report = {
         "total_students": len(df),
-        "passed_students": int((df['Result'] == 'Pass').sum()),
-        "failed_students": int((df['Result'] == 'Fail').sum()),
+        "passed_students": int((df['Result'] == 'PASS').sum()),
+        "failed_students": int((df['Result'] == 'FAIL').sum()),
         "highest_marks": df['Marks'].max(),
         "lowest_marks": df['Marks'].min(),
         "average_marks": df['Marks'].mean(),
+        "average_attendance": df['Attendance'].mean(),
         "average_Attendance": df['Attendance'].mean(),
         "grade_distribution": df['Grade'].value_counts().to_dict()
     }

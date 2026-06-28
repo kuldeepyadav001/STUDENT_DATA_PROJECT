@@ -6,9 +6,20 @@ import pandas as pd
 analyze_bp = Blueprint('analyze_bp', __name__)
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / 'output' / 'transformed_data.csv'
 
+def load_transformed_data():
+    try:
+        df = pd.read_csv(OUTPUT_PATH)
+        if df.empty:
+            return None
+        return df
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        return None
+
 @analyze_bp.route('/analyze/summary', methods=['GET'])
 def summary_analysis():
-    df = pd.read_csv(OUTPUT_PATH)
+    df = load_transformed_data()
+    if df is None:
+        return jsonify({"error": "Transformed data not available"}), 400
     return jsonify({
         "average_marks": df['Marks'].mean(),
         "highest_marks": df['Marks'].max(),
@@ -22,16 +33,20 @@ def summary_analysis():
     
 @analyze_bp.route('/analyze/sort/<by>', methods=['GET'])
 def sort_data(by):
-    df = pd.read_csv(OUTPUT_PATH)
+    df = load_transformed_data()
+    if df is None:
+        return jsonify({"error": "Transformed data not available"}), 400
     if by in df.columns:
-        sorted_df =df.sort_values(by=by, ascending=False)   
+        sorted_df = df.sort_values(by=by, ascending=False)
         return jsonify(sorted_df.to_dict(orient='records'))
-    return jsonify({"error": "Invalid sort column"})
+    return jsonify({"error": "Invalid sort column"}), 400
         
 
 @analyze_bp.route('/analyze/stats', methods=['GET'])
 def stats_data():
-    df = pd.read_csv(OUTPUT_PATH)
+    df = load_transformed_data()
+    if df is None:
+        return jsonify({"error": "Transformed data not available"}), 400
     return jsonify({
         "mean": df.mean(numeric_only=True).to_dict(),
         "median": df.median(numeric_only=True).to_dict(),
@@ -43,10 +58,12 @@ def stats_data():
     
 @analyze_bp.route('/analyze/group', methods=['GET'])
 def group_data():
-    df = pd.read_csv(OUTPUT_PATH)
+    df = load_transformed_data()
+    if df is None:
+        return jsonify({"error": "Transformed data not available"}), 400
     grouped = df.groupby('Grade').agg({
-        'Marks':'mean',
-        'Attendance':'mean',
-        'ID':'count'
-    }).rename(columns={'ID':'count'}).to_dict()
-    return jsonify(grouped)    
+        'Marks': 'mean',
+        'Attendance': 'mean',
+        'ID': 'count'
+    }).rename(columns={'ID': 'count'}).reset_index()
+    return jsonify(grouped.to_dict(orient='records'))    

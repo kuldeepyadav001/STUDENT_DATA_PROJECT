@@ -42,14 +42,5 @@ def transform():
     h_study = df[df['StudyHours'] > 8]
     h_study.to_csv(OUTPUT_DIR / 'high_study.csv', index=False)
 
-    return jsonify({
-        'message': 'Data transformed and filtered',
-        'files_created': [
-            'transformed_data.csv',
-            'toppers.csv',
-            'failed_student.csv',
-            'low_Attendance.csv',
-            'high_study.csv'
-        ]
-    })
+    return jsonify(df.to_dict(orient='records'))
     
